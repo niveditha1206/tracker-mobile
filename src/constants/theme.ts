@@ -61,5 +61,38 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+/** "Aire" palette from the Expense Figma file (Overview dashboard). Light only. */
+export const Aire = {
+  text: '#0A1024',
+  muted: '#626C85',
+  blue: '#4B7FCD',
+  green: '#299977',
+  coral: '#DC8790',
+  lavender: '#A085CE',
+  danger: '#AC4058',
+  surface: '#FFFFFF',
+  surfaceSoft: 'rgba(255, 255, 255, 0.7)',
+  surfaceCard: 'rgba(255, 255, 255, 0.86)',
+  bgTop: '#E7EDFF',
+  bg: '#F1F2FC',
+  bgBottom: '#FAEFF6',
+  heroStart: '#DCE7FF',
+  heroEnd: '#CDDDFB',
+  ice: '#DCE6FF',
+  /** Form input background and border. */
+  input: 'rgba(255, 255, 255, 0.9)',
+  silver: 'rgba(220, 221, 237, 0.6)',
+  /** Solid "aire/silver": skeleton bars and the grey colour swatch. */
+  silverSolid: '#DCDDED',
+  cardShadow: '0px 5px 20px 0px rgba(82, 79, 135, 0.07)',
+  heroShadow: '0px 5px 16px 0px rgba(77, 102, 171, 0.07)',
+} as const;
+
+/** Font family names registered by `useFonts` in the root layout. */
+export const InterFont = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+} as const;
+
 export const MaxContentWidth = 800;

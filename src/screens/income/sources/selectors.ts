@@ -1,5 +1,5 @@
 import { Aire } from "@/constants/theme";
-import type { IncomeSource, IncomeTransaction } from "@/types/income";
+import type { IncomeTransaction } from "@/types/income";
 
 // The API doesn't store a colour per source yet, so dots cycle through the
 // palette in the design's order (Salary blue, Freelance coral).
@@ -24,10 +24,10 @@ export function countLabel(count: number): string {
   return `${count} ${count === 1 ? "transaction" : "transactions"}`;
 }
 
-/** Active and inactive sources, each in API order. */
-export function splitByActive(sources: IncomeSource[]) {
+/** Active and inactive items (sources, categories), each in API order. */
+export function splitByActive<T extends { isActive: boolean }>(items: T[]) {
   return {
-    active: sources.filter((s) => s.isActive),
-    inactive: sources.filter((s) => !s.isActive),
+    active: items.filter((i) => i.isActive),
+    inactive: items.filter((i) => !i.isActive),
   };
 }

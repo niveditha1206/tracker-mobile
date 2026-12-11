@@ -1,28 +1,11 @@
-import dayjs, { type Dayjs } from "dayjs";
+import type { Dayjs } from "dayjs";
 
 import type { MonthlyIncome } from "@/components/income/income-trend";
+import { findMonth, monthKeyOf, toNumber } from "@/lib/month";
 import type { IncomeSource, IncomeTransaction } from "@/types/income";
 import type { MonthlyBalance } from "@/types/monthly-balances";
 
-/**
- * "YYYY-MM" of an ISO date from the API. Dates are stored at UTC midnight, so
- * reading the prefix avoids shifting them into the previous day/month in
- * time zones behind UTC.
- */
-const monthKeyOf = (iso: string) => iso.slice(0, 7);
-
-const toNumber = (value: string | undefined) => {
-  const n = Number(value);
-  return Number.isFinite(n) ? n : 0;
-};
-
-export function findMonth(
-  balances: MonthlyBalance[] | undefined,
-  month: Dayjs,
-): MonthlyBalance | undefined {
-  const key = month.format("YYYY-MM");
-  return balances?.find((b) => monthKeyOf(b.month) === key);
-}
+export { findMonth, formatTransactionDay } from "@/lib/month";
 
 /** The six months ending at `month`, oldest first. */
 export function sixMonthTrend(
@@ -100,7 +83,33 @@ export function sourceBreakdown(
     .sort((a, b) => b.total - a.total);
 }
 
-/** "18 Nov" for a stored transaction date. */
-export function formatTransactionDay(iso: string): string {
-  return dayjs(iso.slice(0, 10)).format("DD MMM");
+/** The Income history's date ranges, relative to the month on screen. */
+export const HISTORY_RANGES = [
+  { value: "all", label: "All dates" },
+  { value: "this-month", label: "This month" },
+  { value: "last-3-months", label: "Last 3 months" },
+  { value: "this-year", label: "This year" },
+] as const;
+
+export type HistoryRange = (typeof HISTORY_RANGES)[number]["value"];
+
+/** Transactions dated within `range`, counting back from `month`. */
+export function transactionsInRange(
+  transactions: IncomeTransaction[],
+  month: Dayjs,
+  range: HistoryRange,
+): IncomeTransaction[] {
+  if (range === "all") return transactions;
+  const from =
+    range === "this-month"
+      ? month
+      : range === "last-3-months"
+        ? month.subtract(2, "month")
+        : month.startOf("year");
+  const start = from.format("YYYY-MM");
+  const end = month.format("YYYY-MM");
+  return transactions.filter((t) => {
+    const key = monthKeyOf(t.transactionDate);
+    return key >= start && key <= end;
+  });
 }

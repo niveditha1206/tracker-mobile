@@ -1,39 +1,38 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet } from 'react-native';
 
-import { Aire } from "@/constants/theme";
+import { Aire } from '@/constants/theme';
 
+// Geometry from the Figma "Aire / Loading activity" card (node 8:1321).
 export const styles = StyleSheet.create({
   card: {
     borderRadius: 27,
     borderWidth: 1,
     borderColor: Aire.surface,
     backgroundColor: Aire.surfaceCard,
-    boxShadow: "0px 5px 10px 0px rgba(82, 79, 135, 0.07)",
-    paddingTop: 21,
-    paddingLeft: 23,
-    paddingRight: 25,
-    paddingBottom: 58,
+    boxShadow: Aire.stateShadow,
+    paddingHorizontal: 22,
+    paddingTop: 20,
+    paddingBottom: 57,
   },
-  // Title line ends at 45; the first row starts at 82.
-  rows: { marginTop: 37, gap: 32 },
+  cardUntitled: { paddingTop: 24, paddingBottom: 24 },
+  rows: { gap: 32 },
+  rowsTitled: { marginTop: 37 },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 16,
   },
-  // Lets the name bar shrink on narrow screens instead of meeting the amount.
-  details: { flexShrink: 1, marginRight: 16 },
+  details: { flex: 1 },
   name: {
-    width: 174,
-    maxWidth: "100%",
+    width: '62%',
     height: 10,
     borderRadius: 5,
     backgroundColor: Aire.silverSolid,
   },
   meta: {
-    marginTop: 12,
-    width: 120,
+    width: '43%',
     height: 7,
+    marginTop: 12,
     borderRadius: 4,
     backgroundColor: Aire.bg,
   },

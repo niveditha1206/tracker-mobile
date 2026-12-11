@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { EmptyState } from '@/components/empty-state';
 import { Aire } from '@/constants/theme';
 import { formatINR } from '@/lib/format';
 
@@ -18,9 +19,22 @@ type Props = {
   items: Activity[];
   onSeeAll?: () => void;
   onPressItem?: (item: Activity) => void;
+  /** Shown as the empty state's button when there's no activity yet. */
+  onAddFirst?: () => void;
 };
 
-export function RecentActivity({ items, onSeeAll, onPressItem }: Props) {
+export function RecentActivity({ items, onSeeAll, onPressItem, onAddFirst }: Props) {
+  if (items.length === 0 && onAddFirst != null) {
+    return (
+      <View>
+        <SectionHeader title="Recent activity" />
+        <View style={styles.empty}>
+          <EmptyState actionLabel="+ Add an expense" onAction={onAddFirst} />
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View>
       <SectionHeader title="Recent activity" action="See all" onPressAction={onSeeAll} />
@@ -45,6 +59,7 @@ export function RecentActivity({ items, onSeeAll, onPressItem }: Props) {
 }
 
 const styles = StyleSheet.create({
+  empty: { marginTop: 14 },
   card: {
     marginTop: 14,
     borderRadius: 25,

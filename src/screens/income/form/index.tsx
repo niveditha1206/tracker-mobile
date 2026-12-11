@@ -9,31 +9,25 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackHeader } from "@/components/back-header";
-import { ConfirmDialog } from "@/components/confirm-dialog";
 import { AireText } from "@/components/dashboard/aire-text";
+import { AmountField } from "@/components/form/amount-field";
 import { DateField } from "@/components/form/date-field";
 import { PrimaryButton } from "@/components/form/primary-button";
 import { SelectField } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
+import { NoticeSheet, NOTICES } from "@/components/notice-sheet";
 import { Aire } from "@/constants/theme";
-import { formatINRString } from "@/lib/format";
 import {
   SAMPLE_INCOME_SOURCES,
   SAMPLE_INCOME_TRANSACTIONS,
 } from "@/screens/income/sample-data";
 
-import {
-  defaultsFor,
-  displayAmount,
-  incomeFormSchema,
-  sanitizeAmount,
-} from "./form";
+import { defaultsFor, incomeFormSchema } from "./form";
 import { styles } from "./style";
 
 type Props =
@@ -66,14 +60,9 @@ export default function IncomeFormScreen({ mode, transactionId }: Props) {
   // Not wired to the API yet: send toIncomeTransactionBody(values) to
   // POST /api/income-transactions (add) or PATCH /api/income-transactions/:id
   // (edit) here.
-  const onSubmit = handleSubmit(() => router.back());
+  const [saved, setSaved] = useState(false);
+  const onSubmit = handleSubmit(() => setSaved(true));
 
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  // Not wired to the API yet: call DELETE /api/income-transactions/:id here.
-  const onDelete = () => {
-    setConfirmingDelete(false);
-    router.back();
-  };
 
   const title = mode === "add" ? "Add income" : "Edit income";
 
@@ -96,24 +85,7 @@ export default function IncomeFormScreen({ mode, transactionId }: Props) {
             { paddingTop: insets.top + 17 },
           ]}
         >
-          <BackHeader
-            title={title}
-            action={
-              transaction && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Delete income"
-                  hitSlop={12}
-                  onPress={() => setConfirmingDelete(true)}
-                  style={({ pressed }) => pressed && styles.pressed}
-                >
-                  <AireText size={13} weight="medium" color={Aire.danger}>
-                    Delete
-                  </AireText>
-                </Pressable>
-              )
-            }
-          />
+          <BackHeader title={title} />
 
           {mode === "edit" && !transaction ? (
             <AireText size={12} color={Aire.muted} style={styles.missing}>
@@ -121,43 +93,22 @@ export default function IncomeFormScreen({ mode, transactionId }: Props) {
             </AireText>
           ) : (
             <>
-              <AireText
-                size={10}
-                weight="semibold"
-                color={Aire.muted}
-                style={styles.amountLabel}
-              >
-                AMOUNT · INR
-              </AireText>
-              <Controller
-                control={control}
-                name="amount"
-                render={({ field: { value, onChange, onBlur } }) => (
-                  <TextInput
-                    accessibilityLabel="Amount in rupees"
-                    value={displayAmount(value)}
-                    onChangeText={(text) => onChange(sanitizeAmount(text))}
-                    onBlur={onBlur}
-                    placeholder="₹0"
-                    placeholderTextColor={Aire.muted}
-                    keyboardType="decimal-pad"
-                    autoFocus={mode === "add"}
-                    style={styles.amountInput}
-                  />
-                )}
-              />
-              {errors.amount && (
-                <AireText
-                  size={11}
-                  color={Aire.coral}
-                  style={styles.amountError}
-                >
-                  {errors.amount.message}
-                </AireText>
-              )}
-              <AireText size={12} color={Aire.muted} style={styles.caption}>
-                Every detail stays in your control.
-              </AireText>
+              <View style={styles.amount}>
+                <Controller
+                  control={control}
+                  name="amount"
+                  render={({ field: { value, onChange, onBlur } }) => (
+                    <AmountField
+                      value={value}
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      error={errors.amount?.message}
+                      autoFocus={mode === "add"}
+                      caption="Every detail stays in your control."
+                    />
+                  )}
+                />
+              </View>
 
               <View style={styles.fields}>
                 <Controller
@@ -235,18 +186,14 @@ export default function IncomeFormScreen({ mode, transactionId }: Props) {
         )}
       </KeyboardAvoidingView>
 
-      {transaction && (
-        <ConfirmDialog
-          visible={confirmingDelete}
-          title="Delete this income?"
-          subtitle={`${transaction.notes?.trim() || transaction.incomeSource.name} · ${formatINRString(transaction.amount)}`}
-          message="This removes the entry and updates your balance. This can’t be undone."
-          cancelLabel="Keep income"
-          confirmLabel="Delete income"
-          onCancel={() => setConfirmingDelete(false)}
-          onConfirm={onDelete}
-        />
-      )}
+      <NoticeSheet
+        visible={saved}
+        {...NOTICES.saved}
+        onDone={() => {
+          setSaved(false);
+          router.back();
+        }}
+      />
     </LinearGradient>
   );
 }

@@ -1,5 +1,5 @@
-import ComingSoonScreen from "@/screens/coming-soon";
+import SavingsScreen from "@/screens/savings";
 
 export default function SavingsRoute() {
-  return <ComingSoonScreen title="Savings" />;
+  return <SavingsScreen />;
 }

@@ -1,13 +1,13 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   View,
 } from "react-native";
@@ -15,24 +15,49 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BackHeader } from "@/components/back-header";
 import { AireText } from "@/components/dashboard/aire-text";
+import { ColorSwatches } from "@/components/form/color-swatches";
 import { PrimaryButton } from "@/components/form/primary-button";
 import { TextField } from "@/components/form/text-field";
+import { NoticeSheet, NOTICES } from "@/components/notice-sheet";
+import { TOASTS, useToast } from "@/components/toast";
 import { Aire } from "@/constants/theme";
-import { createIncomeSources } from "@/services/api/income";
+import {
+  createIncomeSources,
+  getIncomeSources,
+  updateIncomeSources,
+} from "@/services/api/income";
 
 import {
+  apiMessage,
   DEFAULT_VALUES,
-  errorMessage,
   incomeSourceFormSchema,
   MAX_NAME_LENGTH,
-  SOURCE_COLORS,
 } from "./form";
 import { styles } from "./style";
 
-/** The design's "Aire / Create source": name and colour for a new income source. */
-export default function IncomeSourceFormScreen() {
+type Props = {
+  /** Set to edit an existing source; leave out to create one. */
+  sourceId?: string;
+};
+
+/**
+ * The design's "Aire / Create source" and "Aire / Edit source": name and
+ * colour for an income source.
+ */
+export default function IncomeSourceFormScreen({ sourceId }: Props = {}) {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const showToast = useToast();
+  const editing = sourceId != null;
+
+  const sources = useQuery({
+    queryKey: ["income-sources"],
+    queryFn: getIncomeSources,
+    enabled: editing,
+  });
+  const source = editing
+    ? sources.data?.find((s) => s.id === sourceId)
+    : undefined;
 
   const {
     control,
@@ -42,19 +67,53 @@ export default function IncomeSourceFormScreen() {
   } = useForm({
     resolver: yupResolver(incomeSourceFormSchema),
     defaultValues: DEFAULT_VALUES,
+    // Fill in the source being edited once it loads, without wiping edits
+    // already typed if the list refetches.
+    values: source ? { ...DEFAULT_VALUES, name: source.name } : undefined,
+    resetOptions: { keepDirtyValues: true },
   });
 
-  const create = useMutation({
-    mutationFn: createIncomeSources,
+  const [saved, setSaved] = useState(false);
+  const save = useMutation({
+    mutationFn: (name: string) =>
+      source
+        ? updateIncomeSources(source.id, name, source.isActive)
+        : createIncomeSources(name),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["income-sources"] });
-      router.back();
+      setSaved(true);
     },
-    onError: (error) => setError("name", { message: errorMessage(error) }),
+    onError: (error) => {
+      const message = apiMessage(error);
+      if (message != null) setError("name", { message });
+      else showToast(TOASTS.saveFailed);
+    },
   });
 
   // The API has no colour field yet, so only the name is sent.
-  const onSubmit = handleSubmit(({ name }) => create.mutate(name));
+  const onSubmit = handleSubmit(({ name }) => save.mutate(name));
+
+  if (editing && !source) {
+    return (
+      <LinearGradient
+        colors={[Aire.bgTop, Aire.bg, Aire.bgBottom]}
+        locations={[0, 0.5, 1]}
+        style={styles.container}
+      >
+        <StatusBar style="dark" />
+        <View style={[styles.content, { paddingTop: insets.top + 17 }]}>
+          <BackHeader title="Edit income source" />
+          <AireText size={12} color={Aire.muted} style={styles.subtitle}>
+            {sources.isPending
+              ? "Loading…"
+              : sources.isError
+                ? "Couldn’t load this source."
+                : "This source couldn’t be found."}
+          </AireText>
+        </View>
+      </LinearGradient>
+    );
+  }
 
   return (
     <LinearGradient
@@ -75,7 +134,7 @@ export default function IncomeSourceFormScreen() {
             { paddingTop: insets.top + 17 },
           ]}
         >
-          <BackHeader title="New income source" />
+          <BackHeader title={editing ? "Edit income source" : "New income source"} />
           <AireText size={12} color={Aire.muted} style={styles.subtitle}>
             Give every new opportunity a place.
           </AireText>
@@ -118,48 +177,20 @@ export default function IncomeSourceFormScreen() {
             control={control}
             name="color"
             render={({ field: { value, onChange } }) => (
-              <View accessibilityRole="radiogroup" style={styles.colors}>
-                {SOURCE_COLORS.map((option) => {
-                  const selected = option.key === value;
-                  return (
-                    <Pressable
-                      key={option.key}
-                      accessibilityRole="radio"
-                      accessibilityLabel={option.label}
-                      accessibilityState={{ checked: selected }}
-                      hitSlop={4}
-                      onPress={() => onChange(option.key)}
-                      style={({ pressed }) => [
-                        styles.swatch,
-                        { backgroundColor: option.color },
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      {selected && (
-                        <AireText
-                          size={18}
-                          weight="semibold"
-                          // White is unreadable on the light silver swatch.
-                          color={
-                            option.key === "silver" ? Aire.text : Aire.surface
-                          }
-                        >
-                          ✓
-                        </AireText>
-                      )}
-                    </Pressable>
-                  );
-                })}
+              <View style={styles.colors}>
+                <ColorSwatches value={value} onChange={onChange} />
               </View>
             )}
           />
 
           <View style={styles.notice}>
             <AireText size={14} weight="medium">
-              Ready for your next entry.
+              {editing ? "Changes apply everywhere." : "Ready for your next entry."}
             </AireText>
             <AireText size={11} color={Aire.muted} style={styles.noticeBody}>
-              New sources appear in all entry forms.
+              {editing
+                ? "Changes won’t remove past transactions."
+                : "New sources appear in all entry forms."}
             </AireText>
           </View>
         </ScrollView>
@@ -171,12 +202,21 @@ export default function IncomeSourceFormScreen() {
           ]}
         >
           <PrimaryButton
-            label="Create source"
+            label={editing ? "Save changes" : "Create source"}
             onPress={onSubmit}
-            disabled={create.isPending}
+            disabled={save.isPending}
           />
         </View>
       </KeyboardAvoidingView>
+
+      <NoticeSheet
+        visible={saved}
+        {...NOTICES.done}
+        onDone={() => {
+          setSaved(false);
+          router.back();
+        }}
+      />
     </LinearGradient>
   );
 }

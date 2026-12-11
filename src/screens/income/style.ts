@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
   },
   settingsIcon: { width: 20, height: 20 },
   pressed: { opacity: 0.7 },
-  subtitle: { marginTop: 5 },
+  subtitle: { marginTop: 7 },
   month: { marginTop: 23 },
   hero: { marginTop: 21 },
   trend: { marginTop: 13 },
@@ -48,7 +48,8 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   historyHeader: { marginTop: 35 },
-  historyCard: { ...card, marginTop: 18 },
+  card,
+  historyCard: { marginTop: 18 },
   notice: {
     paddingHorizontal: 16,
     paddingVertical: 20,

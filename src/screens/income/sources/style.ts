@@ -13,6 +13,7 @@ export const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   subtitle: { marginTop: 29 },
+  loading: { marginTop: 40 },
   status: { marginTop: 40, alignItems: "flex-start", gap: 8 },
   activeLabel: { marginTop: 40 },
   activeCard: {
@@ -25,7 +26,7 @@ export const styles = StyleSheet.create({
     overflow: "hidden",
   },
   activeRow: {
-    height: 64,
+    height: 65,
     flexDirection: "row",
     alignItems: "center",
     paddingLeft: 16,
@@ -55,7 +56,6 @@ export const styles = StyleSheet.create({
     paddingBottom: 15,
   },
   footnote: { marginTop: 38 },
-  error: { marginTop: 8 },
   footer: {
     width: "100%",
     maxWidth: MaxContentWidth,

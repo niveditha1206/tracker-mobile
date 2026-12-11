@@ -49,6 +49,8 @@ const TABS = [
     href: '/analytics',
     label: 'Analytics',
     icon: require('@/assets/images/tabs/analytics.svg'),
+    // Analytics has its own stack (Reports); switching to the tab returns to its top.
+    resetOnFocus: true,
   },
 ] as const;
 
@@ -65,7 +67,12 @@ export default function AppTabs() {
       <TabList asChild>
         <TabBar>
           {TABS.map((tab) => (
-            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+            <TabTrigger
+              key={tab.name}
+              name={tab.name}
+              href={tab.href}
+              resetOnFocus={'resetOnFocus' in tab && tab.resetOnFocus}
+              asChild>
               <TabButton label={tab.label} icon={tab.icon} />
             </TabTrigger>
           ))}

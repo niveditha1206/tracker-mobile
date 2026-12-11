@@ -26,7 +26,8 @@ export const styles = StyleSheet.create({
   settingsIcon: { width: 20, height: 20 },
   pressed: { opacity: 0.7 },
   subtitle: { marginTop: 7 },
-  month: { marginTop: 23 },
+  // Hugs the label so the month menu opens under it.
+  month: { marginTop: 23, alignSelf: "flex-start" },
   balance: { marginTop: 21 },
   quickActions: { marginTop: 24 },
   movement: { marginTop: 29 },

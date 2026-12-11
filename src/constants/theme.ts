@@ -79,6 +79,9 @@ export const Aire = {
   heroStart: '#DCE7FF',
   heroEnd: '#CDDDFB',
   ice: '#DCE6FF',
+  mint: '#E5F3EE',
+  blush: '#FAE9EF',
+  paleLavender: '#EAE5F6',
   /** Form input background and border. */
   input: 'rgba(255, 255, 255, 0.9)',
   silver: 'rgba(220, 221, 237, 0.6)',
@@ -86,6 +89,12 @@ export const Aire = {
   silverSolid: '#DCDDED',
   cardShadow: '0px 5px 20px 0px rgba(82, 79, 135, 0.07)',
   heroShadow: '0px 5px 16px 0px rgba(77, 102, 171, 0.07)',
+  /** The Analytics cards' lighter shadow. */
+  softShadow: '0px 4px 18px 0px rgba(92, 82, 145, 0.06)',
+  /** Empty, loading and notification cards. */
+  stateShadow: '0px 5px 10px 0px rgba(82, 79, 135, 0.07)',
+  /** Dropdown menus. */
+  menuShadow: '0px 4px 12px 0px rgba(10, 15, 36, 0.12)',
 } as const;
 
 /** Font family names registered by `useFonts` in the root layout. */

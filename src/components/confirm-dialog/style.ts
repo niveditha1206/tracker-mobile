@@ -29,6 +29,7 @@ export const styles = StyleSheet.create({
     maxWidth: 220,
     lineHeight: 21,
   },
+  messageFree: { maxWidth: undefined },
   cancel: {
     marginTop: 34,
     height: 44,
@@ -45,5 +46,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  confirmPrimary: { backgroundColor: Aire.blue },
   pressed: { opacity: 0.7 },
 });

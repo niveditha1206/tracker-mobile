@@ -19,7 +19,7 @@ export function Field({ label, error, children }: Props) {
       </AireText>
       <View style={styles.control}>{children}</View>
       {error != null && (
-        <AireText size={11} color={Aire.coral} style={styles.error}>
+        <AireText size={12} weight="medium" color={Aire.danger} style={styles.error}>
           {error}
         </AireText>
       )}
@@ -37,7 +37,8 @@ export const fieldStyles = StyleSheet.create({
     paddingHorizontal: 13,
     justifyContent: 'center',
   },
-  boxInvalid: { borderColor: Aire.coral },
+  // Figma "Aire / Validation error": a 1.5px danger border.
+  boxInvalid: { borderWidth: 1.5, borderColor: Aire.danger },
   /** Matches the 14px Inter value text; for TextInput, which can't use AireText. */
   inputText: {
     fontFamily: InterFont.regular,
@@ -49,5 +50,5 @@ export const fieldStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   control: { marginTop: 9 },
-  error: { marginTop: 6 },
+  error: { marginTop: 13 },
 });

@@ -4,9 +4,11 @@ import { Aire } from '@/constants/theme';
 
 import { AireText } from './aire-text';
 
+const GLYPHS = { in: '↙', out: '↗', save: '+' } as const;
+
 type Props = {
-  /** `in` shows ↙ (money received), `out` shows ↗ (money spent). */
-  direction: 'in' | 'out';
+  /** `in` shows ↙ (money received), `out` shows ↗ (money spent), `save` shows + (money set aside). */
+  direction: keyof typeof GLYPHS;
   name: string;
   meta: string;
   /** Already formatted, e.g. "+ ₹30,000". */
@@ -23,7 +25,7 @@ export function TransactionRow({ direction, name, meta, amount, onPress }: Props
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <AireText size={23} weight="medium" color={Aire.blue} style={styles.glyph}>
-        {direction === 'in' ? '↙' : '↗'}
+        {GLYPHS[direction]}
       </AireText>
       <View style={styles.details}>
         <AireText size={14} weight="medium" numberOfLines={1}>
@@ -46,14 +48,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Aire.surface,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     gap: 12,
   },
   pressed: { opacity: 0.7 },
-  glyph: {
-    width: 24,
-    textAlign: 'center',
-  },
+  // 28 wide so the name starts 52 from the row's edge, as in the design.
+  glyph: { width: 28 },
   details: { flex: 1 },
-  meta: { marginTop: 4 },
+  meta: { marginTop: 7 },
 });

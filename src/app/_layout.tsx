@@ -7,6 +7,7 @@ import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { ToastProvider } from "@/components/toast";
 import { queryClient } from "@/lib/query-client";
 
 SplashScreen.preventAutoHideAsync();
@@ -28,7 +29,9 @@ export default function RootLayout() {
       <ThemeProvider value={DefaultTheme}>
         <AnimatedSplashOverlay />
         {/* Tabs live in (tabs); full-screen pages like the income form push on top. */}
-        <Stack screenOptions={{ headerShown: false }} />
+        <ToastProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ToastProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

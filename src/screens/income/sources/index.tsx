@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -11,9 +10,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ActivitySkeleton } from "@/components/activity-skeleton";
 import { BackHeader } from "@/components/back-header";
 import { AireText } from "@/components/dashboard/aire-text";
 import { PrimaryButton } from "@/components/form/primary-button";
+import { TOASTS, useToast } from "@/components/toast";
 import { Aire } from "@/constants/theme";
 import {
   getIncomeSources,
@@ -34,6 +35,7 @@ import { styles } from "./style";
 export default function IncomeSourcesScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const showToast = useToast();
 
   const sources = useQuery({
     queryKey: ["income-sources"],
@@ -48,8 +50,11 @@ export default function IncomeSourcesScreen() {
   const reactivate = useMutation({
     mutationFn: (source: IncomeSource) =>
       updateIncomeSources(source.id, source.name, true),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["income-sources"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["income-sources"] });
+      showToast(TOASTS.reactivated);
+    },
+    onError: () => showToast(TOASTS.saveFailed),
   });
 
   const counts = transactions.data
@@ -90,15 +95,12 @@ export default function IncomeSourcesScreen() {
         </AireText>
 
         {sources.isPending ? (
-          <View style={styles.status}>
-            <ActivityIndicator
-              color={Aire.blue}
-              accessibilityLabel="Loading income sources"
-            />
+          <View style={styles.loading}>
+            <ActivitySkeleton accessibilityLabel="Loading income sources" />
           </View>
         ) : sources.isError ? (
           <View style={styles.status}>
-            <AireText size={12} color={Aire.coral}>
+            <AireText size={12} color={Aire.danger}>
               Couldn&apos;t load your income sources.
             </AireText>
             <Pressable
@@ -129,8 +131,21 @@ export default function IncomeSourcesScreen() {
                 </AireText>
               ) : (
                 active.map((source, i) => (
-                  // Opens "Source details" once that screen exists.
-                  <View key={source.id} style={styles.activeRow}>
+                  <Pressable
+                    key={source.id}
+                    accessibilityRole="button"
+                    accessibilityHint="Opens source details"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/income-source/[id]",
+                        params: { id: source.id },
+                      })
+                    }
+                    style={({ pressed }) => [
+                      styles.activeRow,
+                      pressed && styles.pressed,
+                    ]}
+                  >
                     <View
                       style={[styles.dot, { backgroundColor: dotColor(i) }]}
                     />
@@ -151,7 +166,7 @@ export default function IncomeSourcesScreen() {
                     <AireText size={20} color={Aire.muted}>
                       ›
                     </AireText>
-                  </View>
+                  </Pressable>
                 ))
               )}
             </View>
@@ -210,11 +225,6 @@ export default function IncomeSourcesScreen() {
                   })}
                 </View>
               </>
-            )}
-            {reactivate.isError && (
-              <AireText size={11} color={Aire.coral} style={styles.error}>
-                Couldn&apos;t reactivate that source. Try again.
-              </AireText>
             )}
 
             <AireText size={10} color={Aire.muted} style={styles.footnote}>

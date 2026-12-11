@@ -1,6 +1,7 @@
 import { Image, type ImageSource } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
+/** The artwork's natural size; every geometry value below is at this size. */
 const WIDTH = 82;
 const HEIGHT = 74.545;
 
@@ -47,35 +48,38 @@ const PIECES: Piece[] = [
   },
 ];
 
-function pieceStyle({ inset: [t, r, b, l], size: [w, h], rotate }: Piece) {
+function pieceStyle({ inset: [t, r, b, l], size: [w, h], rotate }: Piece, scale: number) {
   const boxLeft = l * WIDTH;
   const boxTop = t * HEIGHT;
   const boxWidth = WIDTH * (1 - l - r);
   const boxHeight = HEIGHT * (1 - t - b);
   return {
     position: 'absolute' as const,
-    left: boxLeft + (boxWidth - w) / 2,
-    top: boxTop + (boxHeight - h) / 2,
-    width: w,
-    height: h,
+    left: (boxLeft + (boxWidth - w) / 2) * scale,
+    top: (boxTop + (boxHeight - h) / 2) * scale,
+    width: w * scale,
+    height: h * scale,
     transform: rotate ? [{ rotate }] : undefined,
   };
 }
 
-export function WalletIllustration() {
+/** Height of the illustration when drawn `width` wide (it keeps its proportions). */
+export const walletHeightFor = (width: number) => (width / WIDTH) * HEIGHT;
+
+type Props = {
+  /** Drawn width in px; the SVGs are vector, so any size stays sharp. Defaults to 82. */
+  width?: number;
+};
+
+export function WalletIllustration({ width = WIDTH }: Props) {
+  const scale = width / WIDTH;
   return (
-    <View style={styles.root} pointerEvents="none">
+    <View
+      style={{ width, height: walletHeightFor(width), overflow: 'hidden' }}
+      pointerEvents="none">
       {PIECES.map((piece, i) => (
-        <Image key={i} source={piece.source} contentFit="fill" style={pieceStyle(piece)} />
+        <Image key={i} source={piece.source} contentFit="fill" style={pieceStyle(piece, scale)} />
       ))}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    width: WIDTH,
-    height: HEIGHT,
-    overflow: 'hidden',
-  },
-});

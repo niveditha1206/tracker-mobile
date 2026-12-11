@@ -14,16 +14,18 @@ export const SAMPLE_DAILY_SPEND: DailySpend[] = [
   { day: 22, amount: 900 },
 ];
 
+// Ids match the Expenses and Income tabs' sample entries, so a tap opens
+// the same detail screen.
 export const SAMPLE_ACTIVITY: Activity[] = [
   {
-    id: '1',
+    id: 'ex-15',
     name: 'Weekly groceries',
     meta: 'Food & dining · Today',
     amount: 2450,
     type: 'expense',
   },
   {
-    id: '2',
+    id: 'tx-2',
     name: 'Monthly salary',
     meta: 'Income · 01 Nov',
     amount: 150000,

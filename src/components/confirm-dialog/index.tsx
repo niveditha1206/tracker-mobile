@@ -15,11 +15,16 @@ type Props = {
   confirmLabel: string;
   onCancel: () => void;
   onConfirm: () => void;
+  /** `danger` (red) for deleting; `primary` (blue) for reversible actions like deactivating. */
+  tone?: 'danger' | 'primary';
+  /** 20 by default; the delete-goal card uses 18. */
+  titleSize?: number;
 };
 
 /**
- * The design's "Aire / Delete income" card: a centred dialog with a neutral
- * cancel button above a red confirm button. Tapping outside cancels.
+ * The design's "Aire / Delete income" and "Aire / Deactivate category" cards:
+ * a centred dialog with a neutral cancel button above the confirm button.
+ * Tapping outside cancels.
  */
 export function ConfirmDialog({
   visible,
@@ -30,7 +35,11 @@ export function ConfirmDialog({
   confirmLabel,
   onCancel,
   onConfirm,
+  tone = 'danger',
+  titleSize = 20,
 }: Props) {
+  // Line breaks in the message set its wrapping, so it isn't narrowed.
+  const brokenByHand = message.includes('\n');
   return (
     <Modal
       visible={visible}
@@ -41,15 +50,22 @@ export function ConfirmDialog({
       <Pressable accessibilityLabel={cancelLabel} style={styles.backdrop} onPress={onCancel}>
         {/* Stop taps on the card from reaching the backdrop. */}
         <Pressable accessibilityViewIsModal style={styles.card}>
-          <AireText size={20} weight="semibold" accessibilityRole="header">
+          <AireText size={titleSize} weight="semibold" accessibilityRole="header">
             {title}
           </AireText>
           {subtitle != null && (
-            <AireText size={12} color={Aire.muted} style={styles.subtitle}>
+            <AireText
+              size={12}
+              color={Aire.muted}
+              // Keeps the subtitle 48px below the title's top whatever its size.
+              style={[styles.subtitle, { marginTop: 48 - titleSize * 1.35 }]}>
               {subtitle}
             </AireText>
           )}
-          <AireText size={12} color={Aire.muted} style={styles.message}>
+          <AireText
+            size={12}
+            color={Aire.muted}
+            style={[styles.message, brokenByHand && styles.messageFree]}>
             {message}
           </AireText>
 
@@ -64,7 +80,11 @@ export function ConfirmDialog({
           <Pressable
             accessibilityRole="button"
             onPress={onConfirm}
-            style={({ pressed }) => [styles.confirm, pressed && styles.pressed]}>
+            style={({ pressed }) => [
+              styles.confirm,
+              tone === 'primary' && styles.confirmPrimary,
+              pressed && styles.pressed,
+            ]}>
             <AireText size={13} weight="semibold" color={Aire.surface}>
               {confirmLabel}
             </AireText>

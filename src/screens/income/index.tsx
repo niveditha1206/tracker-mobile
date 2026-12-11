@@ -2,15 +2,17 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarHeight } from "@/components/app-tabs";
 import { AireText } from "@/components/dashboard/aire-text";
 import { SectionHeader } from "@/components/dashboard/section-header";
+import { MonthHero } from "@/components/dashboard/month-hero";
 import { TransactionRow } from "@/components/dashboard/transaction-row";
-import { IncomeHero } from "@/components/income/income-hero";
+import { Dropdown } from "@/components/dropdown";
+import { EmptyState } from "@/components/empty-state";
 import { IncomeTrend } from "@/components/income/income-trend";
 import { Aire, Spacing } from "@/constants/theme";
 import { formatINR, formatINRString } from "@/lib/format";
@@ -25,9 +27,12 @@ import {
   comparisonText,
   findMonth,
   formatTransactionDay,
+  HISTORY_RANGES,
+  type HistoryRange,
   isRising,
   sixMonthTrend,
   sourceBreakdown,
+  transactionsInRange,
 } from "./selectors";
 import { styles } from "./style";
 
@@ -46,6 +51,11 @@ export default function IncomeScreen() {
   const current = findMonth(balances, month);
   const trend = sixMonthTrend(balances, month);
   const breakdown = sourceBreakdown(sources, transactions, month);
+
+  const [historyRange, setHistoryRange] = useState<HistoryRange>("all");
+  const history = transactionsInRange(transactions, month, historyRange);
+  const historyLabel =
+    HISTORY_RANGES.find((r) => r.value === historyRange)?.label ?? "";
 
   return (
     <LinearGradient
@@ -71,6 +81,7 @@ export default function IncomeScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Settings"
+            onPress={() => router.push("/settings")}
             style={({ pressed }) => [
               styles.settings,
               pressed && styles.pressed,
@@ -101,14 +112,16 @@ export default function IncomeScreen() {
         </AireText>
 
         <View style={styles.hero}>
-          <IncomeHero
+          <MonthHero
+            label="Earned this month"
             amount={formatINRString(current?.totalIncome)}
             comparison={comparisonText(
               current,
               findMonth(balances, previousMonth),
               previousMonth,
             )}
-            onAddIncome={() => router.push("/add-income")}
+            addLabel="Add income"
+            onAdd={() => router.push("/add-income")}
           />
         </View>
 
@@ -151,17 +164,35 @@ export default function IncomeScreen() {
         </View>
 
         <View style={styles.historyHeader}>
-          <SectionHeader
-            title="Income history"
-            action="All dates ⌄"
-            actionTone="muted"
-          />
+          <Dropdown
+            options={HISTORY_RANGES}
+            value={historyRange}
+            onChange={setHistoryRange}
+          >
+            {(open) => (
+              <SectionHeader
+                title="Income history"
+                action={`${historyLabel} ⌄`}
+                actionTone="muted"
+                onPressAction={open}
+              />
+            )}
+          </Dropdown>
         </View>
-        <View style={styles.historyCard}>
-          {transactions.length === 0 ? (
-            <Notice>No income recorded yet.</Notice>
-          ) : (
-            transactions.map((t) => (
+        {transactions.length === 0 ? (
+          <View style={styles.historyCard}>
+            <EmptyState
+              actionLabel="+ Add income"
+              onAction={() => router.push("/add-income")}
+            />
+          </View>
+        ) : history.length === 0 ? (
+          <View style={styles.historyCard}>
+            <Notice>Nothing in this date range.</Notice>
+          </View>
+        ) : (
+          <View style={[styles.card, styles.historyCard]}>
+            {history.map((t) => (
               <TransactionRow
                 key={t.id}
                 direction="in"
@@ -170,14 +201,14 @@ export default function IncomeScreen() {
                 amount={`+ ${formatINRString(t.amount)}`}
                 onPress={() =>
                   router.push({
-                    pathname: "/edit-income/[id]",
+                    pathname: "/income-details/[id]",
                     params: { id: t.id },
                   })
                 }
               />
-            ))
-          )}
-        </View>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </LinearGradient>
   );

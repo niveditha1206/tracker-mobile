@@ -1,5 +1,5 @@
-import ComingSoonScreen from "@/screens/coming-soon";
+import ExpensesScreen from "@/screens/expenses";
 
 export default function ExpensesRoute() {
-  return <ComingSoonScreen title="Expenses" />;
+  return <ExpensesScreen />;
 }
